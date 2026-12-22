@@ -11,7 +11,7 @@ test('a good site gets a GO with no false alarms, and a second run compares clea
   const r = await cli('audit', site.url, '--out', out, '--no-pdf', '--perf-pages', '1', '--fail-on', 'incomplete');
   const d = json(path.join(r.dir, 'report.json'));
   assert.deepEqual(d.findings.map((f) => `${f.id} ${f.title}`), []);
-  assert.equal(d.verdict.call, 'GO');
+  assert.equal(d.verdict.call, 'GO', JSON.stringify(d.coverage));
   assert.equal(r.code, 0);
   const second = await cli('audit', site.url, '--out', out, '--no-pdf', '--compare', '--only', 'security');
   assert.equal(json(path.join(second.dir, 'report.json')).verdict.call, 'INCOMPLETE');
