@@ -1,0 +1,21 @@
+{
+  "name": "greenlight-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website QA audits that end in a clear GO or NO-GO. Claude Code plugin and command-line tool.",
+  "type": "module",
+  "bin": { "greenlight": "bin/greenlight.mjs" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=22.19" },
+  "license": "MIT",
+  "author": "pharo97",
+  "repository": { "type": "git", "url": "git+https://github.com/pharo97/greenlight.git" },
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1"
+  }
+}

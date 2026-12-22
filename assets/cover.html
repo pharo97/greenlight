@@ -1,0 +1,116 @@
+<!doctype html><meta charset="utf-8"><title>Greenlight cover</title>
+<style>html,body{margin:0;background:#0c3a78}svg{display:block}</style>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800"></svg>
+<script>
+// Source for assets/cover.jpg. Open at 1600 x 800 and take a screenshot.
+const W = '#e9f2ff', RED = '#ff5a4d', GREEN = '#3dff9a';
+let out = '', seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const add = (s) => { out += s; };
+const line = (a, b, o = {}) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${o.c ?? W}" stroke-width="${o.w ?? 1.4}" opacity="${o.o ?? 1}" ${o.d ? `stroke-dasharray="${o.d}"` : ''} stroke-linecap="round"/>`;
+const poly = (pts, o = {}) => `<polygon points="${pts.map((p) => p.map((n) => n.toFixed(1)).join()).join(' ')}" fill="${o.f ?? 'none'}" fill-opacity="${o.fo ?? 1}" stroke="${o.c ?? W}" stroke-width="${o.w ?? 1.4}" opacity="${o.o ?? 1}" ${o.d ? `stroke-dasharray="${o.d}"` : ''} stroke-linejoin="round"/>`;
+const text = (x, y, t, o = {}) => `<text x="${x}" y="${y}" fill="${o.c ?? W}" font-family="${o.ff ?? "'DIN Alternate','DIN Condensed',sans-serif"}" font-size="${o.s ?? 15}" letter-spacing="${o.ls ?? 1}" text-anchor="${o.a ?? 'start'}" opacity="${o.o ?? 1}" ${o.r ? `transform="rotate(${o.r} ${x} ${y})"` : ''}>${t}</text>`;
+
+add(`<defs>
+<radialGradient id="bg" cx="52%" cy="42%" r="80%"><stop offset="0" stop-color="#15529f"/><stop offset=".6" stop-color="#0e428a"/><stop offset="1" stop-color="#082a5e"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="${GREEN}" stop-opacity=".75"/><stop offset=".3" stop-color="${GREEN}" stop-opacity=".28"/><stop offset="1" stop-color="${GREEN}" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp" cx="42%" cy="36%"><stop offset="0" stop-color="#eafff3"/><stop offset=".35" stop-color="#6dffb4"/><stop offset="1" stop-color="#12b765"/></radialGradient>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 -.42"/></filter>
+<filter id="cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .87  0 0 0 0 1  1.5 0 0 0 -.72"/></filter>
+<filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1"/></filter>
+<filter id="pen" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+</defs><rect width="1600" height="800" fill="url(#bg)"/><rect width="1600" height="800" filter="url(#cloud)" opacity=".28"/>`);
+
+// Drafting grid
+for (let x = 0; x <= 1600; x += 20) add(line([x, 0], [x, 800], { w: x % 100 ? .5 : .9, o: x % 100 ? .09 : .17 }));
+for (let y = 0; y <= 800; y += 20) add(line([0, y], [1600, y], { w: y % 100 ? .5 : .9, o: y % 100 ? .09 : .17 }));
+
+add('<g filter="url(#ink)">');
+add(`<rect x="28" y="28" width="1544" height="744" fill="none" stroke="${W}" stroke-width="2.4"/><rect x="38" y="38" width="1524" height="724" fill="none" stroke="${W}" stroke-width=".8" opacity=".7"/>`);
+
+// The page, pulled apart into three sheets
+const O = [872, 0], k = 27.5;
+const iso = (u, v, top) => [O[0] + (u - v) * k * .9, top + (u + v) * k * .46];
+const U = 11, V = 9.5;
+const quad = (u, v, w, h, top, o) => poly([iso(u, v, top), iso(u + w, v, top), iso(u + w, v + h, top), iso(u, v + h, top)], o);
+const L = { page: 108, layout: 286, bones: 452 };
+for (const [u, v] of [[0, V], [U, 0], [U, V]]) add(line(iso(u, v, L.page), iso(u, v, L.bones), { d: '3 7', w: 1.2, o: .7 }));
+const sheet = (top, fo) => {
+  quad(0, 0, U, V, top);
+  add(quad(0, 0, U, V, top, { f: '#0d3f86', fo, w: 2.2 }));
+  const a = iso(0, V, top), b = iso(U, V, top), c = iso(U, 0, top), t = 7;
+  add(poly([a, b, [b[0], b[1] + t], [a[0], a[1] + t]], { f: '#0b356f', w: 1.5 }) + poly([b, c, [c[0], c[1] + t], [b[0], b[1] + t]], { f: '#0a2e62', w: 1.5 }));
+};
+// bones: the bare grid
+sheet(L.bones, .82);
+for (let i = 1; i < 11; i++) add(line(iso(i, 0, L.bones), iso(i, V, L.bones), { w: .9, o: .5 }));
+for (let i = 1; i < 9.5; i++) add(line(iso(0, i, L.bones), iso(U, i, L.bones), { w: .9, o: .5 }));
+// layout: boxes with crosses, the way image areas are drawn
+sheet(L.layout, .86);
+const cross = (u, v, w, h, top) => add(quad(u, v, w, h, top) + line(iso(u, v, top), iso(u + w, v + h, top), { w: .9, o: .6 }) + line(iso(u + w, v, top), iso(u, v + h, top), { w: .9, o: .6 }));
+add(quad(.5, .5, 10, .9, L.layout)); cross(.5, 1.9, 5.6, 3.4, L.layout); add(quad(6.6, 1.9, 3.9, 3.4, L.layout));
+for (const u of [.5, 4, 7.5]) cross(u, 5.9, 3, 2.9, L.layout);
+// page: finished
+sheet(L.page, .93);
+const T = L.page;
+add(quad(0, 0, U, .75, T, { f: W, fo: .16 }));
+for (const u of [.35, .8, 1.25]) { const p = iso(u, .37, T); add(`<ellipse cx="${p[0]}" cy="${p[1]}" rx="4.4" ry="2.6" fill="${W}"/>`); }
+add(quad(2, .2, 6.4, .36, T, { w: 1 }));
+add(quad(.5, 1.2, 1.5, .5, T, { f: W, fo: .8 })); for (const u of [6.2, 7.6, 9]) add(line(iso(u, 1.45, T), iso(u + 1, 1.45, T), { w: 3 }));
+add(line(iso(.6, 2.8, T), iso(5, 2.8, T), { w: 8 }) + line(iso(.6, 3.45, T), iso(4, 3.45, T), { w: 8 }));
+for (const [v, w] of [[4.15, 4.4], [4.55, 3.8]]) add(line(iso(.6, v, T), iso(.6 + w, v, T), { w: 2.4, o: .38 }));
+const btn = [.6, 5.1, 1.9, .7]; add(quad(...btn, T, { f: W, fo: .92 }));
+add(quad(6.1, 2.2, 4.3, 3.5, T, { f: W, fo: .08 }));
+add(poly([iso(6.3, 5.5, T), iso(7.8, 3.7, T), iso(8.7, 4.7, T), iso(9.3, 4, T), iso(10.2, 5.5, T)], { f: W, fo: .3 }));
+{ const p = iso(9.5, 2.9, T); add(`<ellipse cx="${p[0]}" cy="${p[1]}" rx="11" ry="6.5" fill="none" stroke="${W}" stroke-width="1.6"/>`); }
+for (const u of [.5, 4, 7.5]) { add(quad(u, 6.4, 3, 2.5, T, { f: W, fo: .06 })); add(line(iso(u + .3, 7, T), iso(u + 2, 7, T), { w: 4 })); for (const v of [7.6, 8.1]) add(line(iso(u + .3, v, T), iso(u + 2.6, v, T), { w: 1.8, o: .7 })); }
+
+// Names of the sheets, on leader lines
+const leader = (from, to, label, sub) => add(line(from, to) + line(to, [to[0] - 26, to[1]]) + `<circle cx="${from[0]}" cy="${from[1]}" r="3.6" fill="${W}"/>` + text(to[0] - 34, to[1] - 2, label, { s: 19, a: 'end', ls: 1.5 }) + text(to[0] - 34, to[1] + 18, sub, { s: 14, a: 'end', o: .8, ls: .5 }));
+leader(iso(0, V - 1.4, L.layout), [586, 470], 'LAYOUT', 'phone to desktop');
+leader(iso(0, V - 1.4, L.bones), [586, 594], 'STRUCTURE', 'what a screen reader hears');
+
+// The signal, front elevation
+const sx = 1372, ys = [190, 340, 490];
+add(line([sx, 74], [sx, 690], { d: '22 6 4 6', w: 1, o: .75 }));
+add(`<rect x="${sx - 88}" y="98" width="176" height="484" rx="30" fill="#0a3270" stroke="${W}" stroke-width="3"/><rect x="${sx - 76}" y="110" width="152" height="460" rx="22" fill="none" stroke="${W}" stroke-width="1" opacity=".6"/>`);
+add(`<path d="M${sx - 24} 582 V690 M${sx + 24} 582 V690" stroke="${W}" stroke-width="2.4"/><path d="M${sx - 24} 690 l12 -9 l8 14 l10 -13 l18 8" fill="none" stroke="${W}" stroke-width="1.6"/>`);
+ys.forEach((y, i) => {
+  add(line([sx - 104, y], [sx + 104, y], { d: '16 5 3 5', w: 1, o: .75 }));
+  add(`<circle cx="${sx}" cy="${y}" r="58" fill="#0a2c60" stroke="${W}" stroke-width="2.6"/>`);
+  if (i < 2) { add(`<circle cx="${sx}" cy="${y}" r="47" fill="none" stroke="${W}" stroke-width="1"/>`); for (let a = -40; a <= 40; a += 11) { const h = Math.sqrt(47 * 47 - a * a); add(line([sx + a, y - h], [sx + a, y + h], { w: .8, o: .4 })); } }
+  add(`<path d="M${sx - 64} ${y + 10} A65 65 0 1 1 ${sx + 64} ${y + 10}" fill="none" stroke="${W}" stroke-width="5"/>`);
+});
+// Dimension line
+const dim = (x, y1, y2, label) => add(line([x, y1], [x, y2], { w: 1.2 }) + [y1, y2].map((y) => line([x - 7, y + 7], [x + 7, y - 7], { w: 2 }) + line([sx + 92, y], [x + 12, y], { w: .8, o: .6 })).join('') + text(x + 22, (y1 + y2) / 2, label, { a: 'middle', s: 16, r: 90 }));
+dim(1500, 98, 582, 'THREE LAMPS, ONE ANSWER');
+add('</g>');
+
+// Green is the only light on the sheet
+add(`<circle cx="${sx}" cy="${ys[2]}" r="270" fill="url(#glow)" style="mix-blend-mode:screen"/><circle cx="${sx}" cy="${ys[2]}" r="50" fill="url(#lamp)"/>`);
+for (let a = -36; a <= 36; a += 12) { const h = Math.sqrt(48 * 48 - a * a); add(line([sx + a, ys[2] - h], [sx + a, ys[2] + h], { w: .8, o: .35, c: '#06603a' })); }
+
+// Title
+add('<g filter="url(#ink)">' + `<text x="72" y="186" fill="${W}" font-family="'DIN Condensed','DIN Alternate',sans-serif" font-size="138" letter-spacing="-1">Greenlight</text>` + line([76, 212], [508, 212], { w: 3 }) +
+  text(76, 254, 'Find what is broken', { s: 31, ls: .3 }) + text(76, 292, 'before your visitors do.', { s: 31, ls: .3 }) + '</g>');
+
+// Red pen
+const loop = (cx, cy, rx, ry, rot) => { let d = ''; for (let i = 0; i <= 44; i++) { const t = -2.4 + (i / 40) * Math.PI * 2, g = 1 + i * .0035; d += `${i ? 'L' : 'M'}${(cx + Math.cos(t) * rx * g).toFixed(1)} ${(cy + Math.sin(t) * ry * g).toFixed(1)}`; } return `<path d="${d}" transform="rotate(${rot} ${cx} ${cy})"/>`; };
+const pen = (x, y, t, r, a = 'start') => `<text x="${x}" y="${y}" fill="${RED}" stroke="none" font-family="'Bradley Hand','Noteworthy',cursive" font-weight="700" font-size="31" text-anchor="${a}" transform="rotate(${r} ${x} ${y})">${t}</text>`;
+const b = iso(btn[0] + .95, btn[1] + .35, T), pale = iso(2.6, 4.36, T), pic = iso(8.2, 4, T);
+add(`<g filter="url(#pen)" fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+${loop(b[0], b[1], 45, 25, 24)}<path d="M${b[0] - 48} ${b[1] + 2} C ${b[0] - 82} ${b[1] + 26}, ${b[0] - 108} ${b[1] + 40}, ${b[0] - 140} ${b[1] + 42}"/>${pen(b[0] - 148, b[1] + 52, 'does nothing!', -3, 'end')}
+<path d="M668 160 C 710 146, 760 140, ${iso(.5, 4.2, T)[0] - 12} ${iso(.5, 4.2, T)[1] - 6} m -17 -10 l 18 10 l -19 9"/>${pen(658, 172, 'too pale', -4, 'end')}
+${loop(pic[0], pic[1], 74, 48, 6)}<path d="M${pic[0] + 58} ${pic[1] - 36} C ${pic[0] + 84} ${pic[1] - 74}, ${pic[0] + 92} ${pic[1] - 96}, ${pic[0] + 98} ${pic[1] - 118}"/>${pen(pic[0] + 34, pic[1] - 130, 'slow to load', -4)}
+</g>`);
+
+// Title block
+add('<g filter="url(#ink)">' + `<rect x="72" y="664" width="330" height="76" fill="#0b3470" stroke="${W}" stroke-width="1.8"/>` + line([72, 702], [402, 702]) + line([250, 664], [250, 740]) +
+  text(84, 689, 'DRAWING: YOUR WEBSITE', { s: 13, ls: .6 }) + text(262, 689, 'SCALE: ALL SCREENS', { s: 13, ls: .6 }) + text(84, 727, 'CHECKED: TWICE', { s: 13, ls: .6 }) + text(262, 729, 'CALL:', { s: 13, ls: .6 }) + text(306, 731, 'GO', { s: 26, c: GREEN }) + '</g>');
+
+// Folds and wear
+for (const x of [400, 800, 1200]) add(`<rect x="${x - 1}" width="1.6" height="800" fill="#fff" opacity=".13"/><rect x="${x + 1}" width="9" height="800" fill="#04173a" opacity=".14"/>`);
+add(`<rect y="399" width="1600" height="1.6" fill="#fff" opacity=".12"/><rect y="401" width="1600" height="8" fill="#04173a" opacity=".13"/><rect width="1600" height="800" filter="url(#paper)" opacity=".16"/>`);
+for (let i = 0; i < 90; i++) add(`<circle cx="${rnd() * 1600}" cy="${rnd() * 800}" r="${rnd() * 1.5}" fill="#fff" opacity="${rnd() * .4}"/>`);
+document.getElementById('s').innerHTML = out;
+</script>

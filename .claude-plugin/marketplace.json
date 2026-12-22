@@ -1,0 +1,13 @@
+{
+  "name": "greenlight",
+  "owner": { "name": "pharo97" },
+  "metadata": { "description": "Greenlight: website QA that ends in a clear GO or NO-GO." },
+  "plugins": [
+    {
+      "name": "greenlight",
+      "source": "./",
+      "description": "Test a website for bugs, accessibility, speed, security basics and layout, then get a clear GO or NO-GO.",
+      "version": "1.0.0"
+    }
+  ]
+}

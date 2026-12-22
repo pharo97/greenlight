@@ -1,0 +1,10 @@
+{
+  "name": "greenlight",
+  "version": "1.0.0",
+  "description": "Tests a website like a QA team and ends with a clear GO or NO-GO: how it works, accessibility, speed, security basics and layout, with screenshots, plain-English fixes and a client-ready report.",
+  "author": { "name": "pharo97" },
+  "homepage": "https://github.com/pharo97/greenlight",
+  "repository": "https://github.com/pharo97/greenlight",
+  "license": "MIT",
+  "keywords": ["qa", "testing", "website-audit", "accessibility", "wcag", "lighthouse", "playwright", "security-headers", "report"]
+}

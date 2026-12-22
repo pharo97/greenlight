@@ -1,0 +1,6 @@
+node_modules/
+greenlight-reports/
+.DS_Store
+.env*
+*.log
+.claude/settings.local.json
